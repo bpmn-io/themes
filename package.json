@@ -36,6 +36,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.0",
     "@babel/plugin-transform-react-jsx": "^7.28.6",
+    "@bpmn-io/element-template-changelog": "^0.2.0",
     "@bpmn-io/element-template-chooser": "^3.0.0",
     "@bpmn-io/form-js": "^2.0.0",
     "@bpmn-io/form-js-playground": "^2.0.0",
@@ -50,7 +51,7 @@
     "@codemirror/view": "^6.43.8",
     "bpmn-js": "^18.30.0",
     "bpmn-js-create-append-anything": "^2.1.0",
-    "bpmn-js-element-templates": "^2.37.0",
+    "bpmn-js-element-templates": "^2.41.0",
     "bpmn-js-properties-panel": "^5.65.1",
     "bpmn-js-token-simulation": "^1.0.0",
     "camunda-bpmn-js": "^5.35.0",
