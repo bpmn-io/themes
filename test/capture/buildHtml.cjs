@@ -32,11 +32,13 @@ const STYLESHEETS = [
   'node_modules/bpmn-js-element-templates/dist/assets/element-templates.css',
   'node_modules/camunda-bpmn-js/styles/popup-menu.css',
   'node_modules/@bpmn-io/element-template-chooser/dist/element-template-chooser.css',
+  'node_modules/@bpmn-io/element-template-changelog/assets/element-template-changelog.css',
   'packages/c4-theme/assets/tokens.css',
   'packages/c4-theme/assets/properties-panel.css',
   'packages/c4-theme/assets/diagram.css',
   'packages/c4-theme/assets/form-js.css',
   'packages/c4-theme/assets/dmn.css',
+  'packages/c4-theme/assets/element-template-changelog.css',
   'test/playground.css'
 ];
 
@@ -295,7 +297,8 @@ ${styles()}
   .capture-cell.dark .capture-overlays { border-top-color: #3f3f46; }
   .playground .capture-overlays > *,
   .playground .capture-overlays .bio-properties-panel-popup,
-  .playground .capture-overlays .bio-properties-panel-tooltip {
+  .playground .capture-overlays .bio-properties-panel-tooltip,
+  .playground .capture-overlays .element-template-changelog {
     position: static !important;
     inset: auto !important;
     top: auto !important;

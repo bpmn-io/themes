@@ -1,0 +1,169 @@
+[
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "Legacy REST worker",
+    "id": "io.bpmn-io.c4-theme.legacy-rest",
+    "version": 1,
+    "appliesTo": [
+      "bpmn:ServiceTask"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "properties": [
+      {
+        "type": "Hidden",
+        "value": "io.bpmn-io.legacy-rest",
+        "binding": {
+          "type": "zeebe:taskDefinition",
+          "property": "type"
+        }
+      },
+      {
+        "label": "URL",
+        "type": "String",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "url"
+        }
+      }
+    ]
+  },
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "REST worker",
+    "id": "io.bpmn-io.c4-theme.rest",
+    "version": 1,
+    "appliesTo": [
+      "bpmn:ServiceTask"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "properties": [
+      {
+        "type": "Hidden",
+        "value": "io.bpmn-io.rest",
+        "binding": {
+          "type": "zeebe:taskDefinition",
+          "property": "type"
+        }
+      },
+      {
+        "label": "Method",
+        "type": "Dropdown",
+        "value": "get",
+        "choices": [
+          {
+            "name": "GET",
+            "value": "get"
+          },
+          {
+            "name": "POST",
+            "value": "post"
+          }
+        ],
+        "binding": {
+          "type": "zeebe:input",
+          "name": "method"
+        }
+      },
+      {
+        "label": "Endpoint",
+        "type": "String",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "endpoint"
+        }
+      }
+    ]
+  },
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "REST worker",
+    "id": "io.bpmn-io.c4-theme.rest",
+    "version": 2,
+    "appliesTo": [
+      "bpmn:ServiceTask"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "properties": [
+      {
+        "type": "Hidden",
+        "value": "io.bpmn-io.rest",
+        "binding": {
+          "type": "zeebe:taskDefinition",
+          "property": "type"
+        }
+      },
+      {
+        "label": "Method",
+        "type": "Dropdown",
+        "value": "GET",
+        "choices": [
+          {
+            "name": "GET",
+            "value": "GET"
+          },
+          {
+            "name": "POST",
+            "value": "POST"
+          }
+        ],
+        "binding": {
+          "type": "zeebe:input",
+          "name": "method"
+        }
+      },
+      {
+        "label": "Endpoint",
+        "type": "String",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "endpoint"
+        }
+      }
+    ],
+    "updatePaths": [
+      {
+        "templateId": "io.bpmn-io.c4-theme.legacy-rest",
+        "message": "Migrate to the REST worker.",
+        "changes": "- URL is now called endpoint.\n- Check authentication, see https://docs.camunda.io for details.",
+        "hints": [
+          {
+            "from": {
+              "type": "zeebe:input",
+              "name": "url"
+            },
+            "to": {
+              "type": "zeebe:input",
+              "name": "endpoint"
+            }
+          }
+        ]
+      },
+      {
+        "beforeVersion": 2,
+        "changes": "- HTTP methods are now uppercase; your configured method is kept.",
+        "hints": [
+          {
+            "from": {
+              "type": "zeebe:input",
+              "name": "method"
+            },
+            "to": {
+              "type": "zeebe:input",
+              "name": "method"
+            },
+            "values": {
+              "get": "GET",
+              "post": "POST"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
