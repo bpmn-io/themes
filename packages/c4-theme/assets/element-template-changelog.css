@@ -1,0 +1,60 @@
+/**
+ * Camunda Design System adapter for @bpmn-io/element-template-changelog.
+ *
+ * Load after the changelog stylesheet and assets/tokens.css. The changelog
+ * renders into `document.body` by default; configure its `container` to render
+ * it beneath `.c4-ui`.
+ */
+
+/* the design system's Dialog */
+.c4-ui .element-template-changelog {
+  --changelog-backdrop-color: var(--overlay);
+  --changelog-border-color: var(--border);
+  --changelog-border-radius: calc(var(--radius) + 4px);
+  --changelog-spacing: 24px;
+  --changelog-font-family: var(--font-sans);
+  --changelog-action-border-radius: var(--radius);
+
+  width: min(600px, calc(100vw - 2rem));
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-xl);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.c4-ui .element-template-changelog-title {
+  padding-bottom: 16px;
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--text-base--line-height);
+}
+
+/* the title sits on the dialog surface, without a separator */
+.c4-ui .element-template-changelog-changes {
+  padding-top: 0;
+  border-top: none;
+}
+
+.c4-ui .element-template-changelog-change-title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* the changes are prose, so read them in the body font */
+.c4-ui .element-template-changelog-change-text {
+  font: inherit;
+  color: var(--neutral-foreground-strong);
+}
+
+/* the design system's DialogFooter */
+.c4-ui .element-template-changelog-actions {
+  padding: 8px 16px;
+  background: var(--neutral-background-medium);
+}
+
+/* the design system's Button */
+.c4-ui .element-template-changelog-action {
+  height: 36px;
+  padding: 0 10px;
+  font-weight: 500;
+}

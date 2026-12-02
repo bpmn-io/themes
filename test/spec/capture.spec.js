@@ -58,8 +58,20 @@ after(function() {
     'diagram-append': (setup) => setup.append(),
     'extensions-minimap': (setup) => setup.minimap(),
     'extensions-token-simulation': (setup) => setup.simulate(),
-    'extensions-linting': (setup) => setup.lint()
+    'extensions-linting': (setup) => setup.lint(),
+    'element-template-changelog-update': reviewChanges,
+    'element-template-changelog-migration': reviewChanges
   };
+
+  /*
+   * The changelog is a modal, which leaves every other scenario inert while it
+   * is open; open it for its own capture only, and close it right after.
+   */
+  function reviewChanges(setup) {
+    const changelog = setup['review-changes']();
+
+    return () => changelog.querySelector('.element-template-changelog-action').click();
+  }
 
   /*
    * These scenarios are about surfaces whose styles are injected at runtime
@@ -198,6 +210,10 @@ after(function() {
 
     seen.add(name);
 
+    const reopen = REOPEN[name];
+
+    const close = playground && reopen ? reopen(playground.setup) : null;
+
     // Overlays position themselves against the live viewport, so they don't
     // re-render faithfully inline. Collect them and let the exporter stack them
     // below the panel instead: portaled popups mount into the scenario root
@@ -226,5 +242,9 @@ after(function() {
     const encoded = btoa(unescape(encodeURIComponent(payload)));
 
     console.log(`CAPTURE::${name}::${encoded}`);
+
+    if (typeof close === 'function') {
+      close();
+    }
   });
 });

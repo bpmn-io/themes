@@ -28,6 +28,7 @@ import CamundaDetailsPopupMenuModule from 'camunda-bpmn-js/lib/camunda-cloud/fea
 import { BPMN_TAB } from 'camunda-bpmn-js/lib/base/features/create-append-tabs/tabs';
 
 import ElementTemplateChooserModule from '@bpmn-io/element-template-chooser';
+import ElementTemplateChangelogModule from '@bpmn-io/element-template-changelog';
 import ExampleDataProviderModule from '@camunda/example-data-properties-provider';
 import { ZeebeVariableResolverModule } from '@bpmn-io/variable-resolver';
 
@@ -47,6 +48,7 @@ import bpmnFontCss from 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
 import propertiesPanelCss from '@bpmn-io/properties-panel/dist/assets/properties-panel.css';
 import elementTemplateChooserCss from '@bpmn-io/element-template-chooser/dist/element-template-chooser.css';
 import elementTemplatesCss from 'bpmn-js-element-templates/dist/assets/element-templates.css';
+import elementTemplateChangelogCss from '@bpmn-io/element-template-changelog/assets/element-template-changelog.css';
 import popupMenuCss from 'camunda-bpmn-js/styles/popup-menu.css';
 import formViewerCss from '@bpmn-io/form-js/dist/assets/form-js.css';
 import formEditorCss from '@bpmn-io/form-js/dist/assets/form-js-editor.css';
@@ -72,12 +74,15 @@ import formThemeCss from '@bpmn-io/c4-theme/assets/form-js.css';
 import dmnThemeCss from '@bpmn-io/c4-theme/assets/dmn.css';
 import improvedCanvasThemeCss from '@bpmn-io/c4-theme/assets/improved-canvas.css';
 import tokenSimulationThemeCss from '@bpmn-io/c4-theme/assets/token-simulation.css';
+import elementTemplateChangelogThemeCss from '@bpmn-io/c4-theme/assets/element-template-changelog.css';
 import playgroundCss from './playground.css';
 
 import defaultDiagram from './fixtures/playground.bpmn';
 import defaultDmnDiagram from './fixtures/playground.dmn';
 import manyInputsDiagram from './fixtures/many-inputs.bpmn';
 import defaultForm from './fixtures/form.json';
+import changelogDiagram from './fixtures/element-template-changelog.bpmn';
+import changelogTemplates from './fixtures/element-template-changelog.json';
 
 const defaultLintReports = [
   { id: 'ServiceTask_1', message: 'Example warning', category: 'warn' },
@@ -167,6 +172,37 @@ function isCaptureGrid() {
   return (window.__env__ && window.__env__.SINGLE_START) === 'all';
 }
 
+/**
+ * Mount a scenario with one element that has a template update available, and
+ * one that has a migration available.
+ */
+export async function createElementTemplateChangelogPlayground(context, name, selectedElementId) {
+  const playground = await createBpmnPlayground(context, name, {
+    diagram: changelogDiagram,
+    selectedElementId,
+    additionalTemplates: changelogTemplates
+  });
+
+  const { element, modeler, setup } = playground;
+
+  // the properties panel subscribes to selection changes after it paints, which
+  // the small diagram's import outpaces; select until it shows the element
+  let shown = null;
+
+  modeler.get('eventBus').on('propertiesPanel.updated', event => {
+    shown = event.element;
+  });
+
+  // wait on timers rather than frames, which hidden or throttled tabs withhold
+  for (let attempt = 0; shown !== element && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    setup['select-element']();
+  }
+
+  return playground;
+}
+
 export async function createBpmnPlayground(context, name, options = {}) {
   insertStyles();
 
@@ -178,7 +214,8 @@ export async function createBpmnPlayground(context, name, options = {}) {
     minimap = false,
     tokenSimulation = false,
     linting = false,
-    improvedCanvas = false
+    improvedCanvas = false,
+    additionalTemplates = []
   } = options;
 
   const root = document.createElement('div');
@@ -211,6 +248,9 @@ export async function createBpmnPlayground(context, name, options = {}) {
     popupMenu: {
       defaultTab: BPMN_TAB
     },
+
+    // like the FEEL popup, so the capture grid can tell it apart
+    ...(isCaptureGrid() ? { elementTemplateChangelog: { container: root } } : {}),
     moddleExtensions: {
       zeebe: ZeebeModdle
     },
@@ -220,6 +260,7 @@ export async function createBpmnPlayground(context, name, options = {}) {
       ZeebePropertiesProviderModule,
       CloudElementTemplatesPropertiesProviderModule,
       ElementTemplateChooserModule,
+      ElementTemplateChangelogModule,
       ZeebeBehaviorModule,
       CreateAppendAnythingModule,
       CreateAppendElementTemplatesModule,
@@ -248,7 +289,7 @@ export async function createBpmnPlayground(context, name, options = {}) {
   const task = elementRegistry.get(selectedElementId);
 
   modeler.get('elementTemplates').setEngines({ camunda: '8.5' });
-  modeler.get('elementTemplatesLoader').setTemplates(templates);
+  modeler.get('elementTemplatesLoader').setTemplates([ ...templates, ...additionalTemplates ]);
   selection.select(task);
   canvas.zoom('fit-viewport');
 
@@ -372,6 +413,21 @@ export async function createBpmnPlayground(context, name, options = {}) {
       selection.select(updatedTask);
 
       return updatedTask;
+    },
+    'review-changes': () => {
+
+      // drive the update / migration notice like a user: open, then pick
+      root.querySelector(
+        '.bio-properties-panel-template-update-available, .bio-properties-panel-template-migration-available'
+      ).click();
+
+      const entry = [ ...root.querySelectorAll('.bio-properties-panel-dropdown-button__menu-item') ]
+        .find(entry => entry.textContent.trim() === 'Review changes');
+
+      entry.click();
+
+      // a modal, so at most one is open at a time
+      return document.querySelector('.element-template-changelog[open]');
     },
     'set-diagnostics': (diagnostics) => eventBus.fire('propertiesPanel.setDiagnostics', { diagnostics }),
     'show-task-definition-tooltip': () => {
@@ -704,6 +760,7 @@ export function insertStyles() {
   insertStyle('element-templates.css', elementTemplatesCss);
   insertStyle('popup-menu.css', popupMenuCss);
   insertStyle('element-template-chooser.css', elementTemplateChooserCss);
+  insertStyle('element-template-changelog.css', elementTemplateChangelogCss);
   insertStyle('c4-tokens.css', tokensCss);
   insertStyle('c4-properties-panel.css', propertiesPanelThemeCss);
   insertStyle('c4-diagram.css', diagramThemeCss);
@@ -711,6 +768,7 @@ export function insertStyles() {
   insertStyle('c4-dmn.css', dmnThemeCss);
   insertStyle('c4-improved-canvas.css', improvedCanvasThemeCss);
   insertStyle('c4-token-simulation.css', tokenSimulationThemeCss);
+  insertStyle('c4-element-template-changelog.css', elementTemplateChangelogThemeCss);
   insertStyle('playground.css', playgroundCss);
 
   insertThemeSwitcher();
