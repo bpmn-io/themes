@@ -6,6 +6,8 @@ All notable changes to [@bpmn-io/c4-theme](https://github.com/bpmn-io/themes) ar
 
 ___Note:__ Yet to be released changes appear here._
 
+## 0.4.0
+
 * `FEAT`: theme `@bpmn-io/element-template-changelog` ([#27](https://github.com/bpmn-io/themes/pull/27))
 
 ## 0.3.5
